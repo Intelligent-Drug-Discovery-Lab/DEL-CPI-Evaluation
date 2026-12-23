@@ -1,4 +1,4 @@
-# Fine-Tuning Compound–Protein Interaction Models with DNA-Encoded Library Data
+# Evaluating DNA-encoded library data for adapting pretrained compound–protein interaction models
 
 This repository contains the core scripts for comparing seven compound–protein interaction models before and after fine-tuning on DNA-encoded library (DEL) selections. The **Model guide** below shows how to train a baseline or load one, adapt it to a target, and score compounds. If you already have the analysis tables, go directly to [Manuscript figures](#manuscript-figures).
 
@@ -10,7 +10,7 @@ Run this once in Bash from the repository root. The paths preserve the original 
 
 ```bash
 export MANUSCRIPT="$PWD"
-export MODELS="$MANUSCRIPT/7个模型训练和微调归档"
+export MODELS="$MANUSCRIPT/model_training"
 cd "$MODELS"
 python ConPLex/scripts/run_archive_training.py list
 ```
@@ -38,7 +38,7 @@ Each block starts in the relevant model directory. Replace example paths under `
 
 ### 1. ColdstartCPI
 
-[Training code](7个模型训练和微调归档/ColdstartCPI/Train/ColdstartCPI/train_hitscreen_singlefold.py) · [Ratio preparation](7个模型训练和微调归档/ColdstartCPI/prepare_all9_del_finetune_ratios.py)
+[Training code](model_training/ColdstartCPI/Train/ColdstartCPI/train_hitscreen_singlefold.py) · [Ratio preparation](model_training/ColdstartCPI/prepare_all9_del_finetune_ratios.py)
 
 Place datasets under `ColdstartCPI/Datasets/<dataset>/`. For fold 0, the loader reads `warm_start/{train,valid,test}_set0.csv`, `full_pair.csv` and precomputed compound and protein features under `feature/`. Run from the nested training directory because the loader uses relative paths.
 
@@ -54,7 +54,7 @@ python train_hitscreen_singlefold.py --dataset HitScreen_DELFT_BRD4_ratio_1to10 
 
 ### 2. ConPLex
 
-[Training wrapper](7个模型训练和微调归档/ConPLex/scripts/run_archive_training.py) · [ZINC launcher](7个模型训练和微调归档/ConPLex/run_all9_zincneg_1to10_coldv4_mlp_head_lr5e5_ep10_array.sh)
+[Training wrapper](model_training/ConPLex/scripts/run_archive_training.py) · [ZINC launcher](model_training/ConPLex/run_all9_zincneg_1to10_coldv4_mlp_head_lr5e5_ep10_array.sh)
 
 Create `datasets_hs_conplex/<dataset>/DAVIS/{train,val,test}.csv` with columns `SMILES`, `Target Sequence` and `Label`. For the MLP head, restore `config/hitscreen_cold_v4_pretrain_mlp_head.yaml` and `config/hitscreen_finetune_from_cold_v4_mlp_head.yaml`. Run each check, then remove `--dry-run` to train. Finish pretraining before checking the fine-tuning checkpoint.
 
@@ -66,11 +66,11 @@ python scripts/run_archive_training.py finetune \
   --checkpoint /path/to/best_model.pt --architecture mlp_head --epochs 10 --lr 5e-5 --dry-run
 ```
 
-The wrapper records the command in `command.json` under the run directory. The default output root is `archive_runs/`. For the array launcher, set `CONPLEX_ARCHIVE_ROOT` and `CONPLEX_PYTHON` to the local paths.
+The wrapper records the command in `command.json` under the run directory. The default output root is `archive_runs/`. For Slurm, submit from `$MODELS/ConPLex` so the job can use `SLURM_SUBMIT_DIR`. To override the working directory and Python interpreter, set `CONPLEX_ARCHIVE_ROOT` and `CONPLEX_PYTHON` to the local paths.
 
 ### 3. DTIAM
 
-[Baseline](7个模型训练和微调归档/DTIAM/code/run_hitscreen_dtiam_pretrain.py) · [Target adaptation](7个模型训练和微调归档/DTIAM/code/finetune_all9_zincneg_1to10_dtiam_frozen_head.py)
+[Baseline](model_training/DTIAM/code/run_hitscreen_dtiam_pretrain.py) · [Target adaptation](model_training/DTIAM/code/finetune_all9_zincneg_1to10_dtiam_frozen_head.py)
 
 Supply `data/hitscreen/cold_v4/features/{compound,protein}_features.pkl` and `data_folds/warm_start/` under the same dataset. Check the feature extractor paths and target CSV root in the adaptation script.
 
@@ -86,7 +86,7 @@ The first command trains an AutoGluon baseline. The adaptation step combines fea
 
 ### 4. GraphBAN
 
-[Inductive trainer](7个模型训练和微调归档/GraphBAN/inductive_mode/run_model.py) · [Full target workflow](7个模型训练和微调归档/GraphBAN/run_all9_zincneg_1to10_cold_v4_finetune_lr5e6_ep10_array.sh)
+[Inductive trainer](model_training/GraphBAN/inductive_mode/run_model.py) · [Full target workflow](model_training/GraphBAN/run_all9_zincneg_1to10_cold_v4_finetune_lr5e6_ep10_array.sh)
 
 Restore `inductive_mode/GraphBAN_DA.yaml` for the `--disable_da` workflow and supply the ESM and ChemBERTa resources. For baseline training, generate a teacher file from the training split, then run the inductive model without `--init_model`. The example follows the launcher defaults of 10 teacher epochs and seed 12.
 
@@ -102,7 +102,7 @@ For adaptation, run `prepare_all9_zincneg_graphban.py --target BRD4` with Python
 
 ### 5. HitScreen
 
-[Trainer](7个模型训练和微调归档/HitScreen/main_2.py) · [Fine-tuning launcher](7个模型训练和微调归档/HitScreen/run_all9_zincneg_1to10_coldv4_ft_lr2e5_ep10_array.sh)
+[Trainer](model_training/HitScreen/main_2.py) · [Fine-tuning launcher](model_training/HitScreen/run_all9_zincneg_1to10_coldv4_ft_lr2e5_ep10_array.sh)
 
 Supply a **pretrained HitScreen checkpoint**, a folder containing `train.csv` and `val.csv`, and matching molecular and protein embedding databases. The included training entry point restricts trainable parameters even when a checkpoint is missing. Verify that the checkpoint loaded before using a run as a fine-tuned model.
 
@@ -118,7 +118,7 @@ python main_2.py --data /path/to/BRD4_ZINC_1to10 --run_name BRD4_ft \
 
 ### 6. MMF-DTI
 
-[Baseline](7个模型训练和微调归档/MMF_DTI/run.py) · [Checkpoint trainer](7个模型训练和微调归档/MMF_DTI/run_finetune_from_ckpt.py)
+[Baseline](model_training/MMF_DTI/run.py) · [Checkpoint trainer](model_training/MMF_DTI/run_finetune_from_ckpt.py)
 
 Supply a YAML configuration for each run, the corresponding CSV splits and features, and a Lightning checkpoint for adaptation. The archived array calls `prepare_all9_zincneg_mmf_finetune.py`, which is external. If you have already prepared the files, invoke the trainers directly.
 
@@ -132,7 +132,7 @@ The ZINC launcher uses full fine-tuning. Its target configuration should specify
 
 ### 7. PSICHIC
 
-[Trainer](7个模型训练和微调归档/PSICHIC/main.py) · [Fine-tuning launcher](7个模型训练和微调归档/PSICHIC/run_all9_zincneg_1to10_cold_v4_finetune_array.sh)
+[Trainer](model_training/PSICHIC/main.py) · [Fine-tuning launcher](model_training/PSICHIC/run_all9_zincneg_1to10_cold_v4_finetune_array.sh)
 
 Provide `train.csv`, `test.csv` and a separate `valid.csv` in the dataset folder. For a classification baseline, supply the model configuration and omit `--trained_model_path`.
 
@@ -151,18 +151,18 @@ The figure programs read **prepared analysis tables and structural files**. Runn
 
 | Figure | What it shows | Inputs and preparation |
 |---|---|---|
-| [2](%E5%9B%BE2%20%E4%B8%8D%E5%90%8C%E8%B4%9F%E6%A0%B7%E6%9C%AC%E6%9D%A5%E6%BA%90%E5%92%8C%E6%B5%8B%E8%AF%95%E8%83%8C%E6%99%AF%E4%B8%8B%E7%9A%84DEL%E5%BE%AE%E8%B0%83%E6%94%B6%E7%9B%8A%E5%8F%8A%E5%85%B6%E4%B8%8E%E5%85%AC%E5%85%B1%E6%B4%BB%E6%80%A7%E6%95%B0%E6%8D%AE%E5%BE%AE%E8%B0%83%E7%9A%84%E6%AF%94%E8%BE%83/%E5%9B%BE2.py) | DEL versus public-control gains, negative sources and top-ranked hit overlap | Supply the gain tables, target-union summary, molecule and scaffold details, and `plot_public_del_and_negative_source_combined.py`. `top1_overlap_sources.py` collects existing overlap files. |
-| [3](%E5%9B%BE3.%20DeepCoy%E6%9D%A1%E4%BB%B6%E4%B8%8B%E4%B8%8D%E5%90%8C%E9%9D%B6%E7%82%B9%E4%B8%8ECPI%E6%A8%A1%E5%9E%8B%E7%9A%84DEL%E5%BE%AE%E8%B0%83%E6%94%B6%E7%9B%8A/%E5%9B%BE3.py) | DeepCoy gains by target and model, baseline performance and coverage | Restore the quadrant and Recall@1% tables, matched baseline data, reference coverage summaries and the five `plot_*` modules imported from `ANALYSIS_DIR`. `collect_delta_faceted_sources.py` collects existing analysis outputs. |
-| [4](%E5%9B%BE4%20DEL%E9%98%B3%E6%80%A7%E9%80%89%E6%8B%A9%E4%BF%A1%E5%8F%B7%E3%80%81%E5%B9%B3%E5%9D%87%E5%BE%AE%E8%B0%83%E6%94%B6%E7%9B%8A%E5%8F%8A%E8%AE%AD%E7%BB%83%E9%98%B3%E6%80%A7%E5%88%86%E5%AD%90%E7%9A%84%E6%9E%84%E5%BB%BA%E5%8D%95%E5%85%83%E7%BB%84%E6%88%90/%E5%9B%BE4.py) | Positive selection signal, mean gain and building-block composition | Place the `<STEM>_signal_detail.csv`, `<STEM>_signal_summary.csv` and `<STEM>_association_source.csv` files beside the script. Use its `STEM` constant. Check the public analysis paths and `BB_SOURCE` or supply the local `<STEM>_BB_source_data.csv`. |
-| [5](%E5%9B%BE5.%20DEL%E5%BE%AE%E8%B0%83%E5%AF%B9%E5%A4%96%E9%83%A8%E5%B7%B2%E7%9F%A5%E6%B4%BB%E6%80%A7%E5%88%86%E5%AD%90%E7%9A%84%E9%AA%A8%E6%9E%B6%E8%A6%86%E7%9B%96%E3%80%81%E6%8E%92%E5%BA%8F%E7%BB%84%E6%88%90%E5%8F%8A%E5%85%A5%E9%80%89%E9%9B%86%E5%90%88%E6%B4%BB%E6%80%A7%E6%B0%B4%E5%B9%B3%E7%9A%84%E5%BD%B1%E5%93%8D/%E5%9B%BE5.py) | Scaffold coverage, rank changes and potency | Supply `panels_ABEF_source_data.csv`, `panels_CD_source_data.csv` and `panel_G_source_data.csv` beside the script. To rebuild them, run `python prepare_combined_source_data.py` with the original rankings, potency tables and its external `analyze_*` modules. Rendering imports `plot_activity_rank_reshaping.py`. |
-| [6](%E5%9B%BE6%20DEL%E5%BE%AE%E8%B0%83%E5%89%8D%E5%90%8E%E4%B9%9D%E4%B8%AA%E9%9D%B6%E7%82%B9%E7%9A%84%E6%AE%8B%E5%9F%BA%E6%8E%A5%E8%A7%A6%E9%A2%91%E7%8E%87%E5%B7%AE%E5%BC%82%E4%B8%8E%E5%85%B1%E6%99%B6%E9%85%8D%E4%BD%93%E5%8F%A0%E5%90%88/%E5%9B%BE6.py) | Changes in residue contacts and overlays with co-crystal ligands | Run `python A区接触覆盖率.py` with `protein_atoms.csv` and `coordinates.npz`, then `python B区共晶计算.py` with receptor and pose files. Restore `assemble_paired_contact_and_pose_20261111.py` and verify its image paths before assembly. |
+| [2](figure_2_negative_sources_and_public_controls/plot_figure_2.py) | DEL versus public-control gains, negative sources and top-ranked hit overlap | Supply the gain tables, target-union summary, molecule and scaffold details, and `plot_public_del_and_negative_source_combined.py`. `top1_overlap_sources.py` collects existing overlap files. |
+| [3](figure_3_deepcoy_gains_and_kinase_coverage/plot_figure_3.py) | Fine-tuning gains, baseline performance and retained kinase chemical space in the DeepCoy setting | Restore the quadrant and Recall@1% tables, matched baseline data, reference coverage summaries and the five `plot_*` modules imported from `ANALYSIS_DIR`. `collect_delta_faceted_sources.py` collects existing analysis outputs. |
+| [4](figure_4_selection_signals_and_building_blocks/plot_figure_4.py) | Positive selection signal, mean gain and building-block composition | Place the `<STEM>_signal_detail.csv`, `<STEM>_signal_summary.csv` and `<STEM>_association_source.csv` files beside the script. Use its `STEM` constant. Check the public analysis paths and `BB_SOURCE` or supply the local `<STEM>_BB_source_data.csv`. |
+| [5](figure_5_scaffold_coverage_ranking_and_potency/plot_figure_5.py) | Scaffold coverage, rank changes and potency | Supply `panels_ABEF_source_data.csv`, `panels_CD_source_data.csv` and `panel_G_source_data.csv` beside the script. To rebuild them, run `python prepare_combined_source_data.py` with the original rankings, potency tables and its external `analyze_*` modules. Rendering imports `plot_activity_rank_reshaping.py`. |
+| [6](figure_6_residue_contacts_and_ligand_overlays/plot_figure_6.py) | Changes in residue contacts and overlays with co-crystal ligands | Run `python calculate_residue_contacts.py` with `protein_atoms.csv` and `coordinates.npz`, then `python compare_cocrystal_poses.py` with receptor and pose files. Place the input poses under `outputs/glide_pose_overlays_2026-11-05/`. Restore `assemble_paired_contact_and_pose_20261111.py` and point its `POSE_ROOT` to `outputs/selected_cocrystal_poses_2026-11-11/` before assembly. Both paths are relative to the repository root. |
 
 Run one figure at a time. This Bash example selects Figure 4. Change `n` to 2, 3, 5 or 6 for another figure.
 
 ```bash
 n=4
-figdir=( "$MANUSCRIPT"/图"$n"* )
-( cd "${figdir[0]}" && MPLBACKEND=Agg python "图$n.py" )
+figdir=( "$MANUSCRIPT"/figure_"${n}"_* )
+( cd "${figdir[0]}" && MPLBACKEND=Agg python "plot_figure_${n}.py" )
 ```
 
-Figures 2–5 write PDF, SVG, PNG and TIFF files in their figure directories. Figure 6 writes PDF and PNG files under the dated `outputs/` directory defined by `OUT`. Check the preview for missing fonts and clipped labels, then compare the plotted target and model counts against the input tables.
+Figures 2–5 write PDF, SVG, PNG and TIFF files in their figure directories. Figure 6 writes PDF and PNG files under `outputs/figure_6_contacts_and_overlays_2026-11-12/`. Check the preview for missing fonts and clipped labels, then compare the plotted target and model counts against the input tables.

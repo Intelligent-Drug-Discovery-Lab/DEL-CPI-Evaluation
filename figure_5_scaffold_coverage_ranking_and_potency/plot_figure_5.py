@@ -296,7 +296,7 @@ def main():
     fig.savefig(OUT/f"{STEM}_preview.png",dpi=300)
     # Keep the manuscript-facing aliases synchronized with the reproducible exports.
     for extension in ["pdf", "svg", "png", "tiff"]:
-        shutil.copy2(OUT/f"{STEM}.{extension}", OUT/f"图5.{extension}")
+        shutil.copy2(OUT/f"{STEM}.{extension}", OUT/f"figure_5.{extension}")
     plt.close(fig)
     assert source_hashes=={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in source_paths}
     qa={"dimensions_mm":[WIDTH_MM,HEIGHT_MM],"backend":"Python/matplotlib", "native_vector_redraw":True,

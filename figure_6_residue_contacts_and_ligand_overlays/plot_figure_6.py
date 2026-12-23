@@ -14,7 +14,7 @@ from assemble_paired_contact_and_pose_20261111 import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'outputs/正文图_九靶点接触与共晶_纵版_2026-11-12'
+OUT = ROOT / 'outputs/figure_6_contacts_and_overlays_2026-11-12'
 WIDTH_MM, HEIGHT_MM = 180, 220
 
 
@@ -89,7 +89,7 @@ def main():
     basename = 'Nine_targets_contact_and_crystal_vertical'
     fig.savefig(OUT / f'{basename}.pdf')
     fig.savefig(OUT / f'{basename}.png', dpi=600)
-    fig.savefig(OUT / '预览.png', dpi=175)
+    fig.savefig(OUT / 'preview.png', dpi=175)
     plt.close(fig)
     print(f'Exported {len(cases)} matched target pairs at {WIDTH_MM} × {HEIGHT_MM} mm.', flush=True)
 

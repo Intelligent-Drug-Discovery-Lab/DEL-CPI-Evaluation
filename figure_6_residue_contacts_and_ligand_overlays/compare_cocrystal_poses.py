@@ -9,8 +9,8 @@ from scipy.spatial.distance import cdist
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'outputs/图7_七模型Glide最优三方叠合_2026-11-05'
-OUT = ROOT / 'outputs/九靶点各一组_DEL接近共晶_2026-11-11'
+SOURCE = ROOT / 'outputs/glide_pose_overlays_2026-11-05'
+OUT = ROOT / 'outputs/selected_cocrystal_poses_2026-11-11'
 
 
 def ligand_positions(path):
@@ -115,11 +115,11 @@ def main():
         selection='Prioritize higher 2 A crystal coverage, lower mean nearest-atom distance, and higher crystal contact Jaccard. Among qualifying pairs select the highest previous display-difference score. When no pair improves all three, select the highest-contrast pair with both spatial measures improved, explicitly marked.'),
         ensure_ascii=False, indent=2), encoding='utf-8')
     fields = list(dict.fromkeys(field for row in rows for field in row))
-    with (OUT / '63组共晶接近度审计.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+    with (OUT / 'cocrystal_proximity_audit_63_pairs.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
-    with (OUT / '九靶点入选分子与共晶比较.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+    with (OUT / 'selected_ligands_vs_cocrystals_9_targets.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(case['display_metrics'] for case in selected)

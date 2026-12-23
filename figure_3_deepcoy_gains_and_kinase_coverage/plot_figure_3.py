@@ -105,7 +105,7 @@ def draw_dotmatrices(fig, panels):
 
 def backup_existing_outputs():
     files = [path for path in OUT.iterdir()
-             if path.is_file() and (path.name.startswith(STEM) or path.name.startswith("图3."))]
+             if path.is_file() and (path.name.startswith(STEM) or path.name.startswith("figure_3."))]
     if not files:
         return None
     folder = OUT / "backups" / datetime.now().strftime("before_fig3_export_%Y%m%d_%H%M%S_%f")
@@ -213,7 +213,7 @@ def main():
     if backup is not None:
         pd.testing.assert_frame_equal(pd.read_csv(backup / f"{STEM}_ABC_source_data.csv"), dot_source)
         pd.testing.assert_frame_equal(pd.read_csv(backup / f"{STEM}_DE_source_data.csv"), selected.reset_index(drop=True))
-    stem = OUT / "图3"
+    stem = OUT / "figure_3"
     fig.savefig(stem.with_suffix(".png"), dpi=600, facecolor="white")
     fig.savefig(stem.with_suffix(".pdf"), facecolor="white")
     fig.savefig(stem.with_suffix(".svg"), facecolor="white")

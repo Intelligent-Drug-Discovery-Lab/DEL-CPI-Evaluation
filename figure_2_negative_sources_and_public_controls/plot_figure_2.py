@@ -193,7 +193,7 @@ def main():
     fig.savefig(stem.with_suffix(".tiff"), dpi=600, facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
     fig.savefig(OUT / f"{STEM}_preview.png", dpi=300, facecolor="white")
     for extension in ["pdf", "svg", "png", "tiff"]:
-        shutil.copy2(stem.with_suffix("."+extension), OUT / ("图2."+extension))
+        shutil.copy2(stem.with_suffix("."+extension), OUT / ("figure_2."+extension))
     width, height = fig.get_size_inches()
     fig.savefig(OUT / f"{STEM}_legend_spacing_detail.png", dpi=300, facecolor="white",
                 bbox_inches=Bbox.from_extents(0, 0, width, height * .335))

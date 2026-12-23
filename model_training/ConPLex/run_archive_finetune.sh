@@ -5,15 +5,14 @@
 #SBATCH --cpus-per-task=7
 #SBATCH --mem=128G
 #SBATCH --time=48:00:00
-#SBATCH --chdir=/share/home/u25511/wangyan/all9_comprehensive_finetune_analysis/DEL论文/7个模型训练和微调归档/ConPLex
-#SBATCH -o /share/home/u25511/wangyan/all9_comprehensive_finetune_analysis/DEL论文/7个模型训练和微调归档/ConPLex/conplex_archive_finetune_%j.out
-#SBATCH -e /share/home/u25511/wangyan/all9_comprehensive_finetune_analysis/DEL论文/7个模型训练和微调归档/ConPLex/conplex_archive_finetune_%j.err
+#SBATCH -o conplex_archive_finetune_%j.out
+#SBATCH -e conplex_archive_finetune_%j.err
 
 set -euo pipefail
 if [[ -n "${CONPLEX_ARCHIVE_ROOT:-}" ]]; then
   ROOT="$CONPLEX_ARCHIVE_ROOT"
 elif [[ -n "${SLURM_JOB_ID:-}" ]]; then
-  ROOT="/share/home/u25511/wangyan/all9_comprehensive_finetune_analysis/DEL论文/7个模型训练和微调归档/ConPLex"
+  ROOT="${SLURM_SUBMIT_DIR:?Submit from model_training/ConPLex or set CONPLEX_ARCHIVE_ROOT}"
 else
   ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 fi

@@ -312,12 +312,12 @@ def main():
     backup = OUT / "backups" / datetime.now().strftime("before_mean_signal_export_%Y%m%d_%H%M%S_%f")
     backup.mkdir(parents=True)
     for path in OUT.iterdir():
-        if path.is_file() and (path.name.startswith(STEM) or path.name.startswith("图4.")):
+        if path.is_file() and (path.name.startswith(STEM) or path.name.startswith("figure_4.")):
             shutil.copy2(path, backup / path.name)
-    fig.savefig(OUT / "图4.pdf", facecolor="white")
-    fig.savefig(OUT / "图4.svg", facecolor="white")
-    fig.savefig(OUT / "图4.png", dpi=600, facecolor="white")
-    fig.savefig(OUT / "图4.tiff", dpi=600, facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
+    fig.savefig(OUT / "figure_4.pdf", facecolor="white")
+    fig.savefig(OUT / "figure_4.svg", facecolor="white")
+    fig.savefig(OUT / "figure_4.png", dpi=600, facecolor="white")
+    fig.savefig(OUT / "figure_4.tiff", dpi=600, facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
     fig.savefig(OUT / f"{STEM}_preview.png", dpi=300, facecolor="white")
     plt.close(fig)
     association.to_csv(OUT / f"{STEM}_association_source.csv", index=False)
@@ -364,7 +364,7 @@ def main():
         qa["excluded_observations"] = len(all_bb) - len(data)
         qa["source_rows"]["BB_before_target_filter"] = len(all_bb)
     qa_path.write_text(json.dumps(qa, indent=2) + "\n")
-    print(json.dumps({"BB_rows": len(data), "C_points": len(valid), "backup": str(backup), "output": str(OUT / "图4.png")}, indent=2))
+    print(json.dumps({"BB_rows": len(data), "C_points": len(valid), "backup": str(backup), "output": str(OUT / "figure_4.png")}, indent=2))
 
 
 if __name__ == "__main__":
